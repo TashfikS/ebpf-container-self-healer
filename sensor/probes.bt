@@ -1,0 +1,14 @@
+// Kernel probes. One line per event; the cgroup id tells us which container did it.
+tracepoint:syscalls:sys_enter_execve
+{
+  printf("EXEC %llu %d %s %s %s %s\n", cgroup, pid, comm, str(args.filename),
+         str(*(args.argv + 1)), str(*(args.argv + 2)));
+}
+tracepoint:syscalls:sys_enter_openat
+{
+  printf("OPEN %llu %d %s %s\n", cgroup, pid, comm, str(args.filename));
+}
+tracepoint:sock:inet_sock_set_state /args.newstate == 2/   // 2 = TCP_SYN_SENT: an outgoing connection starts
+{
+  printf("CONN %llu %d %s %s %d\n", cgroup, pid, comm, ntop(args.daddr), args.dport);
+}
